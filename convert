@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+# Unified converter: DOCX/DOC/XLS/XLSX/CSV/PPTX → Markdown
+# Cross-platform: Linux, macOS, Windows
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+
+
+def warn(msg: str) -> None:
+    print(f"⚠ {msg}", file=sys.stderr)
+
+
+def ok(msg: str) -> None:
+    print(f"✔ {msg}", file=sys.stderr)
+
+
+def err(msg: str) -> None:
+    print(f"✖ {msg}", file=sys.stderr)
+
+
+def usage() -> None:
+    print("""\
+Usage: convert <file> [-o output.md] [--extract-media <dir>] [options]
+
+Convert DOCX, DOC, XLS, XLSX, CSV, or PPTX to Markdown.
+
+Examples:
+  convert document.docx -o doc.md
+  convert document.doc -o doc.md
+  convert document.docx --extract-media ./images -o doc.md
+  convert data.xls -o data.md
+  convert data.xlsx --summary --name "Leads" -o data.md
+  convert slides.pptx -o slides.md
+  convert data.csv -o data.md
+  convert document.docx              # print to stdout
+""")
+    sys.exit(1)
+
+
+# ── Dependency helpers ──────────────────────────────────────────
+
+
+def check_cmd(tool: str) -> bool:
+    return shutil.which(tool) is not None
+
+
+def install_hint(tool: str) -> None:
+    hints = {
+        "uv": "  curl -LsSf https://astral.sh/uv/install.sh | sh",
+        "pandoc": (
+            "  Linux:  sudo apt install pandoc  or  brew install pandoc\n"
+            "  macOS:  brew install pandoc\n"
+            "  Windows: choco install pandoc  or  https://pandoc.org/installing.html"
+        ),
+        "libreoffice": (
+            "  Linux:  sudo apt install libreoffice  or  brew install --cask libreoffice\n"
+            "  macOS:  brew install --cask libreoffice\n"
+            "  Windows: choco install libreoffice  or  https://www.libreoffice.org/download/"
+        ),
+    }
+    hint = hints.get(tool)
+    if hint:
+        print(hint, file=sys.stderr)
+
+
+def require_tool(tool: str, label: str) -> None:
+    if not check_cmd(tool):
+        err(f"{label} not found")
+        install_hint(tool)
+        print("  Then re-run this command.", file=sys.stderr)
+        sys.exit(2)
+    ok(label)
+
+
+def warn_tool(tool: str, label: str) -> None:
+    if not check_cmd(tool):
+        warn(f"{label} not found — .doc files will fail; .docx OK")
+        install_hint(tool)
+    else:
+        ok(label)
+
+
+def ensure_uv_deps() -> None:
+    lock = SCRIPT_DIR / "uv.lock"
+    venv = SCRIPT_DIR / ".venv"
+    if venv.is_dir() and lock.is_file():
+        lock_mtime = lock.stat().st_mtime
+        pyproject_mtime = (SCRIPT_DIR / "pyproject.toml").stat().st_mtime
+        if lock_mtime >= pyproject_mtime:
+            ok("Python deps ready")
+            return
+    warn("Python dependencies need installing (uv sync).")
+    result = subprocess.run(["uv", "sync", "--quiet"], cwd=SCRIPT_DIR)
+    if result.returncode == 0:
+        ok("Python deps installed")
+    else:
+        err("uv sync failed")
+        sys.exit(2)
+
+
+# ── Main ────────────────────────────────────────────────────────
+
+
+def main():
+    if len(sys.argv) == 1:
+        usage()
+
+    file_path_str = ""
+    out_path = ""
+    extract_media = ""
+    extra_args: list[str] = []
+
+    args = sys.argv[1:]
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg in ("-o", "--output"):
+            if i + 1 < len(args):
+                out_path = args[i + 1]
+                i += 2
+            else:
+                err("--output requires a value")
+                usage()
+        elif arg == "--extract-media":
+            if i + 1 < len(args):
+                extract_media = args[i + 1]
+                i += 2
+            else:
+                err("--extract-media requires a value")
+                usage()
+        elif arg in ("-h", "--help"):
+            usage()
+        else:
+            if not file_path_str:
+                file_path_str = arg
+            else:
+                extra_args.append(arg)
+            i += 1
+
+    if not file_path_str:
+        err("no input file")
+        usage()
+
+    file_path = Path(file_path_str)
+    if not file_path.is_file():
+        err(f"file not found: {file_path}")
+        sys.exit(2)
+
+    # ── Pre-flight checks ──
+    print("── Checking dependencies ──", file=sys.stderr)
+    require_tool("uv", "uv")
+
+    ext = file_path.suffix.lower().lstrip(".")
+
+    if ext in ("docx", "doc"):
+        require_tool("pandoc", "pandoc")
+        if ext == "doc":
+            warn_tool("libreoffice", "libreoffice (needed for .doc)")
+    elif ext in ("xls", "xlsx", "csv"):
+        pass
+    elif ext == "pptx":
+        pass
+    else:
+        err(f"unsupported format: .{ext}")
+        print("Supported: .docx .doc .xls .xlsx .csv .pptx", file=sys.stderr)
+        sys.exit(2)
+
+    ensure_uv_deps()
+    print(file=sys.stderr)
+
+    # ── Dispatch ──
+    if ext in ("docx", "doc"):
+        cmd = ["uv", "run", str(SCRIPT_DIR / "src" / "convert_docx_to_md.py"), str(file_path)]
+        if out_path:
+            cmd.extend(["-o", out_path])
+        if extract_media:
+            cmd.extend(["--extract-media", extract_media])
+    elif ext in ("xls", "xlsx", "csv"):
+        cmd = ["uv", "run", str(SCRIPT_DIR / "src" / "convert_xls_to_md.py"), str(file_path)]
+        if out_path:
+            cmd.extend(["-o", out_path])
+        if extra_args:
+            cmd.extend(extra_args)
+    elif ext == "pptx":
+        cmd = ["uv", "run", "pptx2marp", str(file_path)]
+        if out_path:
+            cmd.extend(["-o", out_path])
+        if extra_args:
+            cmd.extend(extra_args)
+    else:
+        sys.exit(2)
+
+    result = subprocess.run(cmd)
+    sys.exit(result.returncode)
+
+
+if __name__ == "__main__":
+    main()

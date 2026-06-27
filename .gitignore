@@ -1,0 +1,5 @@
+src/__pycache__/
+.venv/
+*.log
+Duplicate Reports/
+Migration Logs/

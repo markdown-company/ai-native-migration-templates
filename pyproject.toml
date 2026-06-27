@@ -1,0 +1,15 @@
+[project]
+name = "migration-tools"
+version = "0.1.0"
+description = "Tools and documentation for migrating a file vault into a reorganized folder structure with auditing, conversion, and validation"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "openpyxl",
+    "pptx2marp",
+    "python-docx",
+    "tabulate",
+    "xlrd",
+]

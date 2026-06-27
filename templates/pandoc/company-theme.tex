@@ -1,0 +1,151 @@
+% company-theme.tex — Pandoc + XeLaTeX brand template
+% ====================================================================
+% Markdown.company — brandable PDF theme starter.
+%
+% WHAT THIS IS
+%   A Pandoc LaTeX template. Pandoc reads your Markdown, fills in the
+%   $variables$ below from your YAML frontmatter, then XeLaTeX typesets
+%   the result into a PDF. One template = one brand across every doc.
+%
+% HOW TO USE
+%   pandoc letter.md -o letter.pdf \
+%     --pdf-engine=xelatex --template=company-theme.tex
+%   or just:   just pdf letter.md
+%
+% ENGINE
+%   REQUIRES XeLaTeX (--pdf-engine=xelatex). fontspec needs it to load
+%   system fonts. pdfLaTeX will NOT work.
+%
+% ADAPT
+%   Everything marked `EDIT` is a brand knob. Change it once; every PDF
+%   you've made and ever will make rebrands with it.
+% ====================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+% --- Fonts (XeLaTeX only — fontspec loads system fonts by name) ----
+\usepackage{fontspec}
+% EDIT: your brand fonts. Use names as they appear in your OS font book.
+%       Fall back to a safe default after your brand font.
+\setmainfont{Latin Modern Roman}[Ligatures=TeX]      % EDIT: body font
+\setsansfont{Latin Modern Sans}[Ligatures=TeX]        % EDIT: heading font
+
+% --- Tables (Pandoc uses longtable + booktabs for Markdown tables) ---
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+
+% --- Pandoc compatibility: tight lists ---------------------------------
+% Pandoc emits \tightlist for dense bullet lists; define it so XeLaTeX
+% doesn't choke. Harmless if Pandoc never uses it.
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% --- Geometry / margins --------------------------------------------
+\usepackage{geometry}
+% EDIT: page margins. Tighten for dense reports; loosen for letters.
+\geometry{
+  top=30mm, bottom=28mm, left=28mm, right=28mm,
+  headheight=14pt, headsep=12mm, footskip=14mm
+}
+
+% --- Color (brand tokens) ------------------------------------------
+\usepackage{xcolor}
+% EDIT: swap these hex values for your palette.
+\definecolor{brand-primary}{HTML}{0F4C81}   % EDIT: headings, header rule
+\definecolor{brand-accent}{HTML}{F4A261}    % EDIT: emphasis, links
+\definecolor{brand-text}{HTML}{1A1A1A}      % EDIT: body text
+\definecolor{brand-muted}{HTML}{6B7280}     % EDIT: footer, captions
+
+% --- Links ---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=brand-primary,
+  urlcolor=brand-accent
+}
+
+% --- Typography ----------------------------------------------------
+\usepackage{setspace}
+\setstretch{1.15}                 % EDIT: line spacing
+\color{brand-text}
+
+% Heading styling via titlesec
+\usepackage{titlesec}
+\titleformat{\section}
+  {\sffamily\Large\bfseries\color{brand-primary}}{\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\sffamily\large\bfseries\color{brand-primary}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.6em}
+
+% Section numbering: off by default for a clean letter/report look.
+% Pandoc numbers `##` as 0.1, 0.2... unless your doc starts at `#`. To turn
+% numbering on, comment out the next line (or pass `-V numbersections`).
+\setcounter{secnumdepth}{-2}
+
+% --- Header / footer (fancyhdr) -----------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}                                   % clear defaults
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+% EDIT: header left = company name, header right = subject/doc title.
+\fancyhead[L]{\sffamily\small\color{brand-muted}$company$}
+\fancyhead[R]{\sffamily\small\color{brand-muted}$subject$$if(title)$$title$$endif$}
+% EDIT: footer = page x of nothing, plus sender for letters.
+\fancyfoot[C]{\sffamily\small\color{brand-muted}\thepage}
+$if(sender)$\fancyfoot[R]{\sffamily\small\color{brand-muted}$sender$}$endif$
+
+% ====================================================================
+% DOCUMENT START
+% ====================================================================
+\begin{document}
+
+% --- LETTER-STYLE ADDRESS BLOCK -----------------------------------
+% Renders when `recipient` is present in frontmatter (see letter.md).
+$if(recipient)$
+\thispagestyle{fancy}
+\begin{flushright}
+\sffamily
+\textbf{\Large $company$}\\[2pt]
+$if(sender-title)$$sender-title$\\$endif$
+$if(sender-address)$$sender-address$\\$endif$
+$if(sender-email)$$sender-email$\\$endif$
+\end{flushright}
+
+\vspace{1em}
+\sffamily\color{brand-muted}
+$date$\\[4pt]
+\color{brand-text}
+$recipient$\\
+$if(recipient-org)$$recipient-org$\\$endif$
+
+\vspace{0.8em}
+$if(subject)$\textbf{Re: $subject$}$endif$
+\par\vspace{1em}
+$endif$
+
+% --- REPORT-STYLE TITLE BLOCK -------------------------------------
+% Renders when `title` is present (see report.md). Skipped for letters
+% that carry their own subject line above.
+$if(title)$$if(recipient)$$else$\thispagestyle{fancy}
+\begin{center}
+\sffamily
+{\Large\bfseries\color{brand-primary} $title$}\\[4pt]
+$if(subtitle)$\color{brand-muted}\large $subtitle$\\[6pt]$endif$
+\color{brand-muted}
+$if(company)$$company$ \quad{}$endif$$if(author)$$author$ \quad{}$endif$$if(date)$$date$$endif$
+\end{center}
+\vspace{1em}
+$endif$$endif$
+
+% --- TABLE OF CONTENTS (optional) --------------------------------
+$if(toc)$
+$if(toc-depth)$\setcounter{tocdepth}{$toc-depth$}$else$\setcounter{tocdepth}{2}$endif$
+\tableofcontents
+\vspace{1em}
+$endif$
+
+% --- BODY (the rendered Markdown content) -------------------------
+$body$
+
+\end{document}

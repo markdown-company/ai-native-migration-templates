@@ -1,0 +1,189 @@
+/* @theme company-theme
+ *
+ * Markdown.company — brandable MARP theme starter
+ * ------------------------------------------------------------------
+ * Drop this file next to your deck and reference it in frontmatter:
+ *
+ *     ---
+ *     marp: true
+ *     theme: company-theme
+ *     ---
+ *
+ * Everything below is placeholder values. Change the six lines marked
+ * `/* EDIT */` and every deck in your company re-brands instantly.
+ *
+ * MARP theme docs: https://marpit.marp.app/
+ */
+
+@import 'default';
+
+/* === BRAND TOKENS — edit these six lines ============================
+ * Swap the hex values for your brand. The CSS variables below cascade
+ * to every section, so one edit re-skins the entire deck.
+ * ================================================================== */
+:root {
+  /* EDIT */ --brand-primary:   #0F4C81;   /* headings, accents      */
+  /* EDIT */ --brand-secondary: #E0E7EE;   /* section backgrounds    */
+  /* EDIT */ --brand-accent:    #F4A261;   /* highlights, emphasis   */
+  /* EDIT */ --brand-text:      #1A1A1A;   /* body text              */
+  /* EDIT */ --brand-muted:     #6B7280;   /* captions, slide nums   */
+  /* EDIT */ --brand-font:      'Inter', 'Helvetica Neue', sans-serif;
+}
+
+/* === GLOBAL TYPOGRAPHY ============================================ */
+section {
+  font-family: var(--brand-font);
+  color: var(--brand-text);
+  background: #FFFFFF;
+  font-size: 28px;
+  line-height: 1.5;
+  padding: 60px 80px;
+}
+
+/* === TITLE SLIDE — h1 on its own slide gets full treatment ========= */
+section h1 {
+  color: var(--brand-primary);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 24px;
+}
+
+section h1 + p,
+section h1 + h6 {
+  /* the sub-title / author line under a big title */
+  color: var(--brand-muted);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+/* === SECTION HEADINGS ============================================= */
+section h2 {
+  color: var(--brand-primary);
+  font-size: 40px;
+  font-weight: 600;
+  border-bottom: 3px solid var(--brand-accent);
+  padding-bottom: 12px;
+  margin-bottom: 32px;
+}
+
+section h3 {
+  color: var(--brand-accent);
+  font-size: 32px;
+  font-weight: 600;
+}
+
+/* === BODY TEXT & LISTS ============================================ */
+section p {
+  margin: 0 0 20px;
+}
+
+section ul,
+section ol {
+  margin: 0 0 24px;
+  padding-left: 32px;
+}
+
+section li {
+  margin-bottom: 12px;
+}
+
+section li::marker {
+  color: var(--brand-accent);
+}
+
+/* === CODE BLOCKS ================================================== */
+section pre,
+section code {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 22px;
+}
+
+section pre {
+  background: var(--brand-secondary);
+  border-left: 4px solid var(--brand-primary);
+  padding: 24px;
+  border-radius: 4px;
+}
+
+/* === BLOCKQUOTES — pull-quotes, key stat callouts ================= */
+section blockquote {
+  border-left: 6px solid var(--brand-accent);
+  background: var(--brand-secondary);
+  padding: 24px 32px;
+  font-size: 32px;
+  font-style: italic;
+  color: var(--brand-primary);
+}
+
+/* === TABLES ======================================================= */
+section table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 24px;
+}
+
+section th {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+  padding: 12px 16px;
+  text-align: left;
+}
+
+section td {
+  border-bottom: 1px solid var(--brand-secondary);
+  padding: 12px 16px;
+}
+
+/* === IMAGES — auto-fit, never bleed off-slide ===================== */
+section img {
+  max-width: 100%;
+  max-height: 60vh;
+  display: block;
+  margin: 0 auto;
+}
+
+/* === SECTION SLIDES — add `<!-- _class: section -->` to a slide
+ * to turn it into a full-bleed divider. ============================ */
+section.section {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+  text-align: center;
+  justify-content: center;
+}
+
+section.section h1,
+section.section h2 {
+  color: #FFFFFF;
+  border-bottom: none;
+}
+
+/* === HEADER / FOOTER — slide numbers + logo slot ================== */
+/* Uncomment to add a persistent logo image in the bottom-right:
+ *
+ * section::after {
+ *   content: '';
+ *   background: url('logo.svg') no-repeat right center / contain;
+ *   position: absolute;
+ *   bottom: 30px;
+ *   right: 60px;
+ *   width: 120px;
+ *   height: 40px;
+ * }
+ */
+
+section::after {
+  /* slide number, bottom-left */
+  content: attr(data-marpit-pagination) ' / ' attr(data-marpit-pagination-total);
+  font-size: 18px;
+  color: var(--brand-muted);
+  position: absolute;
+  bottom: 24px;
+  left: 60px;
+}
+
+/* Hide the counter on the title and section slides */
+section:first-child::after,
+section.section::after {
+  content: none;
+}

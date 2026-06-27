@@ -1,0 +1,58 @@
+# company-theme PDF build recipes
+# ====================================================================
+# Markdown.company — brandable PDF build recipes (just).
+#
+# Requires: pandoc + a TeX distribution with `xelatex` on PATH.
+#   Install just:  https://github.com/casey/just  (or: cargo install just)
+#   Install TeX:   see the M7 article "Install Reality" section.
+#
+# Usage:
+#   just pdf letter.md        # -> letter.pdf
+#   just pdf report.md        # -> report.pdf
+#   just pdf-all              # every .md in this folder -> .pdf
+#   just show letter.md       # build + open the PDF
+#   just clean                # remove generated PDFs
+#
+# Keep the Markdown sources as the source of truth; PDFs are build output.
+# Commit the .md files, gitignore the .pdf files.
+# ====================================================================
+
+# Use bash so `${var%.*}` (extension stripping) and quoting work portably.
+set shell := ["bash", "-c"]
+
+# Brand template (relative to this justfile).
+template := "company-theme.tex"
+
+# Default: show available recipes.
+default:
+	@just --list
+
+# Build a single Markdown file into a branded PDF.
+#     just pdf letter.md  ->  letter.pdf
+# We hand the just arg to bash as $src so ${src%.*} can strip the extension.
+pdf file:
+	src="{{file}}"; pandoc "$src" -o "${src%.*}.pdf" \
+	  --pdf-engine=xelatex \
+	  --template="{{template}}" \
+	  --resource-path=.
+
+# Build every Markdown file in this folder into a PDF.
+pdf-all:
+	#!/usr/bin/env bash
+	set -e
+	for f in *.md; do
+	  just pdf "$f"
+	done
+
+# Build a file, then open the resulting PDF (macOS `open` / Linux `xdg-open`).
+show file: (pdf file)
+	#!/usr/bin/env bash
+	out="${1%.*}.pdf"
+	if command -v open >/dev/null 2>&1; then open "$out"; \
+	elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$out"; \
+	else echo "Built $out (no opener found — open it manually)."; fi
+
+# Remove generated PDFs. Markdown sources are untouched.
+clean:
+	@rm -f *.pdf
+	@echo "Removed generated PDFs."
