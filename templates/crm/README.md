@@ -1,4 +1,4 @@
-# CRM Codex
+# README
 
 Pragmatic notes on how the AmpereBrain CRM is structured, how the current system works, and how to build the same pattern yourself.
 
@@ -18,23 +18,22 @@ In this repo, that supports Phase 1 outreach and alpha-user management from [Pro
 ## Current Structure
 
 ```text
-CRM/
+templates/crm/
 ├── README.md
-├── Dashboard.md                 # generated summary view
-├── Pipeline.md                  # generated kanban view
-├── _templates/
-│   ├── Person.md
-│   ├── Company.md
-│   └── Interaction.md
-├── Companies/
-│   └── Company_Name.md
-├── Persons/
-│   └── First_Last/
-│       ├── First_Last.md
-│       └── YYYY-MM-DD_TYPE.md   # intended interaction pattern
-└── scripts/
-    ├── generate_dashboard.py
-    └── generate_pipeline.py
+├── Person.md                     # contact template
+├── Company.md                    # thin account page template
+├── Interaction.md                # append-only event log template
+├── scripts/
+│   ├── generate_dashboard.py     # scans persons → Dashboard.md
+│   └── generate_pipeline.py      # scans persons → Pipeline.md (kanban)
+├── agents/
+│   ├── crm-creator.md            # agent: create contacts/companies
+│   └── crm-quick-update.md       # agent: log interactions, update stages
+└── skills/
+    ├── crm-creator/
+    │   └── SKILL.md              # skill version of crm-creator
+    └── crm-quick-update/
+        └── SKILL.md              # skill version of crm-quick-update
 ```
 
 ## How The System Is Built
@@ -712,19 +711,19 @@ If a value is wrong, fix the source person file or the generator script.
 
 ## AI Agent Setup — Two Options
 
-You have two choices for how the AI interacts with your CRM. Both are included in this kit.
+You have two choices for how the AI interacts with your CRM. Both are included in this kit — same logic, different frontmatter.
 
 ### Option A: Agent (`.opencode/agent/`)
 
 Use this if you want a dedicated OpenCode mode with its own system prompt and tool permissions.
 
-Copy `agents/crm-creator.md` and `agents/crm-quick-update.md` into your project's `.opencode/agent/` directory. Each becomes a selectable agent mode in OpenCode.
+Copy [`agents/crm-creator.md`](agents/crm-creator.md) and [`agents/crm-quick-update.md`](agents/crm-quick-update.md) into your project's `.opencode/agent/` directory. Each becomes a selectable agent mode in OpenCode.
 
 ### Option B: Skill (`.opencode/skill/`)
 
 Use this if you want the CRM operations available as an always-loaded skill — triggered by natural language without switching modes.
 
-Copy the entire `skills/crm-creator/` and `skills/crm-quick-update/` folders into your project's `.opencode/skill/` directory. Each folder contains a `SKILL.md` with the trigger patterns and workflow.
+Copy the entire [`skills/crm-creator/`](skills/crm-creator/) and [`skills/crm-quick-update/`](skills/crm-quick-update/) folders into your project's `.opencode/skill/` directory. Each folder contains a `SKILL.md` with the trigger patterns and workflow.
 
 ### Which to pick?
 

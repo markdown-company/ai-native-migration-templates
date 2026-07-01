@@ -1,18 +1,11 @@
 ---
 name: crm-quick-update
-description: Log interactions, update stages, and maintain contact records in a Markdown CRM
+description: Use this mode for creating new contacts, companies, or setting up linked person+company records in the CRM.
 ---
 
 ## What I do
 
 Fast, frictionless updates to existing CRM contacts — logging calls, emails, transcripts, and updating fields in seconds.
-
-## When to use me
-
-- "Log this call with Jane: [transcript text]"
-- "Update John's stage to Trial"
-- Quick field updates on existing contacts
-- Opencode automation with transcript/email content
 
 ## File Conventions
 

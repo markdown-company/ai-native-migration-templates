@@ -1,17 +1,11 @@
 ---
 name: crm-creator
-description: Create new contacts and companies in a Markdown CRM with duplicate detection and company linking
+description: Use this mode for creating new contacts, companies, or setting up linked person+company records in the CRM.
 ---
 
 ## What I do
 
 CREATES new person and company records in a Markdown-based CRM. Handles duplicate detection, company tag normalization, and dashboard regeneration.
-
-## When to use me
-
-- "Add contact John Doe from Acme Corp, john@acme.com"
-- "Add company Acme Corp" or "Research stripe.com"
-- Opencode automation call with signup data
 
 ## File Conventions
 
