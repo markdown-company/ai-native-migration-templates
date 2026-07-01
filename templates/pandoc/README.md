@@ -7,26 +7,34 @@ Branded PDF generation from Markdown using Pandoc and XeLaTeX.
 | File | Use |
 |---|---|
 | `company-theme.tex` | Brandable LaTeX template — edit the `EDIT` lines to rebrand every PDF |
-| `letter.md` | Sample business letter |
-| `report.md` | Sample report with title block, TOC, tables |
-| `justfile` | `just` recipes for one-command PDF builds |
+| `doc-type.lua` | Lua filter — maps `documenttype:` frontmatter to template layout |
+| `letter.md` | Sample business letter with `documenttype: letter` |
+| `report.md` | Sample report with `documenttype: report` |
+
 
 ## Prerequisites
 
 - [Pandoc](https://pandoc.org/) — universal document converter
 - A TeX distribution with `xelatex` (e.g., [TeX Live](https://tug.org/texlive/), [BasicTeX](https://tug.org/texlive/), or [MikTeX](https://miktex.org/))
-- Optional: [just](https://github.com/casey/just) — command runner (`just pdf letter.md`)
+
+## How it works
+
+One template handles letters AND reports. A single `documenttype:` field in frontmatter selects the layout:
+
+| `documenttype:` | What renders |
+|---|---|
+| `letter` | Letter layout — sender block, recipient address, subject line |
+| `report` | Report layout — centered title, subtitle, author, date, optional TOC |
+| *(none)* | Body only |
+
+A Lua filter (`doc-type.lua`) maps the field to the right template block. Write a letter → `documenttype: letter` → letter layout. Write a report → `documenttype: report` → report layout. Explicit, not inferred.
 
 ## How to use
 
 ```bash
-# via just (recommended)
-just pdf letter.md   # → letter.pdf
-just pdf report.md   # → report.pdf
-
-# or raw pandoc
 pandoc letter.md -o letter.pdf \
-  --pdf-engine=xelatex --template=company-theme.tex
+  --pdf-engine=xelatex --template=company-theme.tex \
+  --lua-filter=doc-type.lua
 ```
 
 ## Customizing

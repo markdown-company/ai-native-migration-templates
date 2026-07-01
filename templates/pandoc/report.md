@@ -2,10 +2,9 @@
 # report.md — sample Markdown report rendered through company-theme.tex
 #
 # Build it:
-#     just pdf report.md
-# or raw Pandoc:
 #     pandoc report.md -o report.pdf \
-#       --pdf-engine=xelatex --template=company-theme.tex
+#       --pdf-engine=xelatex --template=company-theme.tex \
+#       --lua-filter=doc-type.lua
 #
 # Reports benefit from a title block + table of contents. The variables
 # below are read by company-theme.tex. Adjust to taste.

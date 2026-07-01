@@ -2,10 +2,9 @@
 # letter.md — sample Markdown letter rendered through company-theme.tex
 #
 # Build it:
-#     just pdf letter.md
-# or raw Pandoc:
 #     pandoc letter.md -o letter.pdf \
-#       --pdf-engine=xelatex --template=company-theme.tex
+#       --pdf-engine=xelatex --template=company-theme.tex \
+#       --lua-filter=doc-type.lua
 #
 # Every variable below flows into the LaTeX template ($company$, $sender$,
 # $recipient$, etc.). Edit the values; keep the keys. Add or drop keys to

@@ -9,8 +9,8 @@
 %
 % HOW TO USE
 %   pandoc letter.md -o letter.pdf \
-%     --pdf-engine=xelatex --template=company-theme.tex
-%   or just:   just pdf letter.md
+%     --pdf-engine=xelatex --template=company-theme.tex \
+%     --lua-filter=doc-type.lua
 %
 % ENGINE
 %   REQUIRES XeLaTeX (--pdf-engine=xelatex). fontspec needs it to load
@@ -101,8 +101,8 @@ $if(sender)$\fancyfoot[R]{\sffamily\small\color{brand-muted}$sender$}$endif$
 \begin{document}
 
 % --- LETTER-STYLE ADDRESS BLOCK -----------------------------------
-% Renders when `recipient` is present in frontmatter (see letter.md).
-$if(recipient)$
+% Renders when documenttype: letter in frontmatter (see letter.md).
+$if(is-letter)$
 \thispagestyle{fancy}
 \begin{flushright}
 \sffamily
@@ -125,9 +125,8 @@ $if(subject)$\textbf{Re: $subject$}$endif$
 $endif$
 
 % --- REPORT-STYLE TITLE BLOCK -------------------------------------
-% Renders when `title` is present (see report.md). Skipped for letters
-% that carry their own subject line above.
-$if(title)$$if(recipient)$$else$\thispagestyle{fancy}
+% Renders when documenttype: report in frontmatter (see report.md).
+$if(is-report)$\thispagestyle{fancy}
 \begin{center}
 \sffamily
 {\Large\bfseries\color{brand-primary} $title$}\\[4pt]
@@ -136,7 +135,7 @@ $if(subtitle)$\color{brand-muted}\large $subtitle$\\[6pt]$endif$
 $if(company)$$company$ \quad{}$endif$$if(author)$$author$ \quad{}$endif$$if(date)$$date$$endif$
 \end{center}
 \vspace{1em}
-$endif$$endif$
+$endif$
 
 % --- TABLE OF CONTENTS (optional) --------------------------------
 $if(toc)$
