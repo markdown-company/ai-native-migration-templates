@@ -709,3 +709,27 @@ If a value is wrong, fix the source person file or the generator script.
 - [ ] Create agent prompts for record creation and quick updates
 - [ ] Regenerate views after updates
 - [ ] Treat person files as the only real database
+
+## AI Agent Setup — Two Options
+
+You have two choices for how the AI interacts with your CRM. Both are included in this kit.
+
+### Option A: Agent (`.opencode/agent/`)
+
+Use this if you want a dedicated OpenCode mode with its own system prompt and tool permissions.
+
+Copy `agents/crm-creator.md` and `agents/crm-quick-update.md` into your project's `.opencode/agent/` directory. Each becomes a selectable agent mode in OpenCode.
+
+### Option B: Skill (`.opencode/skill/`)
+
+Use this if you want the CRM operations available as an always-loaded skill — triggered by natural language without switching modes.
+
+Copy the entire `skills/crm-creator/` and `skills/crm-quick-update/` folders into your project's `.opencode/skill/` directory. Each folder contains a `SKILL.md` with the trigger patterns and workflow.
+
+### Which to pick?
+
+| Agent | Skill |
+|---|---|
+| Explicit mode switch | Always loaded, auto-triggers |
+| Best for dedicated CRM sessions | Best for mixed sessions |
+| Full system prompt control | Lighter, composable |
